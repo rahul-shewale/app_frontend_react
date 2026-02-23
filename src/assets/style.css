@@ -1,0 +1,36 @@
+body {
+    background-color: #f8f9fa;
+}
+.page-title {
+    font-weight: 600;
+}
+.card {
+    border-radius: 12px;
+}
+.table thead {
+    background-color: #212529;
+    color: #fff;
+}
+.badge-status {
+    font-size: 0.75rem;
+    padding: 6px 10px;
+    border-radius: 20px;
+}
+.action-btn {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+}
+
+.page-title {
+    font-weight: 500;
+}
+.card {
+    border-radius: 12px;
+}
+textarea {
+    resize: vertical;
+}
