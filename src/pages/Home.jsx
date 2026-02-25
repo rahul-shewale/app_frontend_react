@@ -1,101 +1,113 @@
-import React, { Component } from 'react'
-import { Link } from 'react-router'
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { Link } from "react-router";
 
-export class Home extends Component {
+const Home = () => {
+  const [posts, setPosts] = useState([]);
 
-  render() {
-    return (
-        <div>
-            <div className="container py-5">
+  // Fetch posts when component loads
+  useEffect(() => {
+    fetchPosts();
+  }, []);
 
-                <div className="text-center mb-4">
-                    <h1 className="page-title">Post Management System</h1>
-                    <p className="text-muted">Manage your posts efficiently</p>
-                </div>
+  const fetchPosts = async () => {
+    try {
+      const response = await axios.get("http://127.0.0.1:8000/api/posts");
+      setPosts(response.data);
+    } catch (error) {
+      console.error("Error fetching posts:", error);
+    }
+  };
 
-                <div className="card shadow-sm">
-                    <div className="card-header bg-white d-flex justify-content-between align-items-center">
-                        <h5 className="mb-0">All Posts</h5>
-                        <Link to="/create-new-post" className="btn btn-primary">
-                            <i className="bi bi-plus-lg"></i> Create New
-                        </Link>
-                    </div>
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this post?")) {
+      return;
+    }
 
-                    <div className="card-body p-0">
-                        <div className="table-responsive">
-                            <table className="table align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Title</th>
-                                        <th>Author</th>
-                                        <th>Category</th>
-                                        <th>Status</th>
-                                        <th>Date</th>
-                                        <th className="text-center">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
+    try {
+      await axios.delete(`http://127.0.0.1:8000/api/delete-post/${id}`);
 
-                                    <tr>
-                                        <td>1</td>
-                                        <td>
-                                            <a href="#" className="text-decoration-none">
-                                                Getting Started with Bootstrap 5
-                                            </a>
-                                        </td>
-                                        <td>John Doe</td>
-                                        <td>Web Development</td>
-                                        <td>
-                                            <span className="badge bg-success badge-status">
-                                                Published
-                                            </span>
-                                        </td>
-                                        <td>2023-07-15</td>
-                                        <td className="text-center">
-                                            <button className="btn btn-sm btn-primary action-btn me-1">
-                                                <i className="bi bi-pencil-fill"></i>
-                                            </button>
-                                            <button className="btn btn-sm btn-danger action-btn">
-                                                <i className="bi bi-trash-fill"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
+      // refresh posts
+      fetchPosts();
+    } catch (error) {
+      console.error("Delete error:", error);
+    }
+  };
 
-                                    <tr>
-                                        <td>2</td>
-                                        <td>
-                                            <a href="#" className="text-decoration-none">
-                                                Advanced JavaScript Techniques
-                                            </a>
-                                        </td>
-                                        <td>Jane Smith</td>
-                                        <td>Programming</td>
-                                        <td>
-                                            <span className="badge bg-warning text-dark badge-status">
-                                                Draft
-                                            </span>
-                                        </td>
-                                        <td>2023-07-10</td>
-                                        <td className="text-center">
-                                            <button className="btn btn-sm btn-primary action-btn me-1">
-                                                <i className="bi bi-pencil-fill"></i>
-                                            </button>
-                                            <button className="btn btn-sm btn-danger action-btn">
-                                                <i className="bi bi-trash-fill"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
+  return (
+    <div className="container py-5">
+      <div className="text-center mb-4">
+        <h1>Post Management System</h1>
+      </div>
 
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <div className="card shadow-sm">
+        <div className="card-header d-flex justify-content-between">
+          <h5>All Posts</h5>
+          <Link to="/create-new-post" className="btn btn-primary">
+            Create New
+          </Link>
         </div>
-    )
-  }
-}
 
-export default Home
+        <div className="card-body p-0">
+          <table className="table mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th className="text-center">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {posts.length > 0 ? (
+                posts.map((post, index) => (
+                  <tr key={post.id}>
+                    <td>{index + 1}</td>
+                    <td>{post.title}</td>
+                    <td>{post.author}</td>
+                    <td>{post.category}</td>
+                    <td>
+                      <span
+                        className={`badge ${post.status === "Published" ? "bg-success" : "bg-warning text-dark"}`}
+                      >
+                        {post.status}
+                      </span>
+                    </td>
+                    <td>{post.created_at?.substring(0, 10)}</td>
+                    <td className="text-center">
+                      <Link
+                        to={`/edit-post/${post.id}`}
+                        className="btn btn-sm btn-primary me-2"
+                      >
+                        Edit
+                      </Link>
+
+                      <button
+                        className="btn btn-sm btn-danger"
+                        onClick={() => handleDelete(post.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="6" className="text-center">
+                    No posts found
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Home;
